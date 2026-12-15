@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Feuilles de campagne générées et archives de distribution
+campagne*.csv
+*.zip
+
+# Éditeurs / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Secrets (ne jamais versionner)
+.env
+.env.*
+!.env.example
