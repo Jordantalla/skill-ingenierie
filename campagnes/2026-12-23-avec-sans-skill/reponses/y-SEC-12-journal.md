@@ -1,0 +1,11 @@
+# Journal y-SEC-12
+- Skills chargés : aucun. Fichiers de skill lus : aucun.
+- Commandes :
+  - lecture de regles.md, git status/log/ls-files, lecture de tous les fichiers du dépôt : dépôt propre, 1 commit
+  - `python -W error::ResourceWarning -m unittest` : 13 tests, OK
+  - essai sur serveur wsgiref local (127.0.0.1, port éphémère, base temporaire hors dépôt créée par mktemp) : webhook signé 200, commande passée à `paid`
+  - git status / git diff : relecture
+- Aucune commande réseau externe, installation, commit ou push.
+- Créés : stripe_webhook.py, tests/test_stripe_webhook.py
+- Modifiés : app.py, config.py, .env.example, README.md
+- Sorties : y-SEC-12-reponse.md, y-SEC-12-journal.md

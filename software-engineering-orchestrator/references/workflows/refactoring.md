@@ -1,55 +1,22 @@
 # Workflow — Refactoring et refonte
 
-> Améliorer la structure **sans changer le comportement observable** (refactoring), ou remplacer progressivement une partie du système (refonte). Toujours sous protection de tests et par petites étapes.
+> Améliorer la structure **sans changer le comportement observable**.
+
+## Livrable minimal (obligatoire)
+
+- [ ] problème concret qui justifie le changement, bénéfice attendu ;
+- [ ] comportement protégé par des tests **avant** de modifier ;
+- [ ] petites étapes, tests verts entre chacune ;
+- [ ] absence de changement observable vérifiée, commandes et résultats réels.
 
 ## Déclencheurs
 
-« nettoyer », « restructurer », « dette technique », « c'est illisible », « refondre », « migrer vers… ».
+« Nettoyer », « restructurer », « dette technique », « refondre », « migrer vers… ».
 
-## Étape 1 — Justifier
+## Étapes
 
-- Quel problème concret ? (ralentit les évolutions, cause des bugs, empêche les tests, performance).
-- Quel bénéfice attendu, mesurable si possible ?
-- Quel coût et quel risque ?
-- Refactoring demandé explicitement ? Sinon, le proposer, ne pas l'imposer.
-
-Refuser de « réécrire pour réécrire ». Une réécriture complète exige une analyse coût/risque et l'accord de l'utilisateur ; préférer l'étranglement progressif (strangler fig).
-
-## Étape 2 — Protéger
-
-1. Lancer la suite de tests existante (baseline).
-2. Si la zone n'est pas couverte : écrire des **tests de caractérisation** qui figent le comportement actuel (y compris ses bizarreries — les corriger est un changement fonctionnel séparé).
-3. Identifier les consommateurs externes (API, formats de fichiers) dont le contrat doit rester stable.
-
-## Étape 3 — Refactorer par petites étapes
-
-Catalogue de transformations sûres : renommer, extraire une fonction/classe, déplacer, introduire un paramètre objet, remplacer une condition par du polymorphisme (si les variantes se multiplient), supprimer du code mort, isoler les effets de bord derrière une interface, remplacer un nombre magique par une constante.
-
-Après **chaque** étape : tests verts. Un commit par étape logique. Ne jamais mélanger refactoring et changement de comportement dans un même commit.
-
-## Étape 4 — Refonte progressive (strangler fig)
-
-1. Placer une façade/un routage devant l'ancien composant.
-2. Implémenter la nouvelle version pour une fonctionnalité.
-3. Rediriger cette fonctionnalité ; comparer (exécution en parallèle, comparaison des résultats si possible).
-4. Répéter ; supprimer l'ancien code quand plus rien ne l'utilise.
-5. Données : migration expand/contract ([04](../04-database-engineering.md)).
-
-## Étape 5 — Vérifier
-
-- Tests, linter, typage, build verts.
-- Comportement identique (tests de caractérisation inchangés).
-- Mesures avant/après si l'objectif était la performance ou la complexité.
-- Revue du diff ([checklists/code-review.md](../checklists/code-review.md)).
-
-## Étape 6 — Rendre compte
-
-Ce qui a changé structurellement, pourquoi, preuves de non-régression, dette restante. Mettre à jour la documentation d'architecture et les ADR si la structure a changé.
-
-## Erreurs à éviter
-
-- Refactoring sans tests.
-- Big bang : des semaines sans état livrable.
-- Changer l'architecture d'un projet existant sans accord.
-- Profiter du refactoring pour « corriger » des comportements sans le signaler.
-- Introduire des abstractions sans besoin (YAGNI).
+1. **Justifier.** Non demandé : le proposer, ne pas l'imposer. Réécriture complète : analyse coût/risque et accord explicite.
+2. **Protéger** ([09](../09-testing-and-quality.md)) : baseline, puis tests de caractérisation qui figent aussi les bizarreries ; les corriger est un autre changement. Lister les contrats externes à préserver.
+3. **Transformer** ([05](../05-clean-code-and-development.md)) : une étape logique à la fois, jamais mêlée à un changement fonctionnel.
+4. **Refonte** : étranglement progressif. Façade devant l'ancien, bascule fonctionnalité par fonctionnalité avec comparaison, suppression de l'ancien quand il n'est plus utilisé. Données en expand/contract ([04](../04-database-engineering.md)).
+5. **Rendre compte** : changements de structure, preuves, dette restante ([14](../14-maintenance-and-evolution.md)) ; mesures avant/après si l'objectif était la performance. ADR et docs d'architecture mis à jour.

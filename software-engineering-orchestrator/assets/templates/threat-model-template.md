@@ -4,7 +4,7 @@
 |---|---|---|---|
 | 0.1 | AAAA-MM-JJ | | Brouillon |
 
-> Instructions : méthode STRIDE ([07](../../references/07-cybersecurity-engineering.md) §C) ; ajouter LINDDUN si données personnelles, OWASP LLM si IA. Exemple : [threat-model-example.md](../../references/examples/threat-model-example.md).
+> Instructions : méthode STRIDE ([07](../../references/07-cybersecurity-engineering.md#modèle-de-menace)) ; ajouter LINDDUN si données personnelles, OWASP LLM si IA. Exemple : [threat-model-example.md](../../references/examples/threat-model-example.md).
 
 ## 1. Périmètre
 

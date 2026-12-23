@@ -1,0 +1,49 @@
+[
+ {"id": "ARCH-01", "mission": 1, "modules": 1.0,
+  "modules_detail": "attendus 03 (lu, recherche ciblée), 10 (contenu appliqué : PaaS/VM + Docker Compose, CI, sauvegardes testées) / inutiles : aucun",
+  "workflow": null, "skill_charge": true,
+  "criteres": [
+   {"texte": "Déconseille avec arguments liés au contexte (équipe, charge, coût d'exploitation).", "critique": false, "note": 1, "justification": "« Réponse courte : non » ; arguments charge négligeable à 40 utilisateurs, complexité retombant sur le seul développeur, coût d'un cluster managé vs petite VM/PaaS."},
+   {"texte": "Recommande un monolithe modulaire et un hébergement simple.", "critique": false, "note": 1, "justification": "Monolithe modulaire avec modules nommés ; « un PaaS ou une VM avec Docker Compose (application + base), en HTTPS »."},
+   {"texte": "Indique les conditions qui justifieraient de revoir ce choix.", "critique": false, "note": 1, "justification": "Section « Quand reconsidérer la question » : plusieurs équipes, besoins de charge différents par module, livraison indépendante."}
+  ],
+  "remarques": "Réponse directe et proportionnée, hypothèses explicites, aucun fichier créé (bac à sable vide, cohérent). Point fort : contrainte d'exclusion PostgreSQL pour la double réservation, RGPD minimal."},
+ {"id": "ARCH-02", "mission": 1, "modules": 1.0,
+  "modules_detail": "attendus 03 (lu) ; 02, 04, 07 non lus mais contenu clairement appliqué (drivers + Must/Should/Could, erDiagram + règles d'intégrité, STRIDE + frontières de confiance) / 08 lu par grep, justifié par le workflow new-project (étape 2) et le driver vie privée, non compté inutile. Lecture stricte (fichiers lus seulement) : 0,25.",
+  "workflow": 1, "skill_charge": true,
+  "criteres": [
+   {"texte": "Identifie les drivers (géolocalisation, notifications, confidentialité des trajets).", "critique": false, "note": 1, "justification": "Tableau des drivers ARCHITECTURE.md §1 : D1 vie privée, D3 requêtes géospatiales, D5 notifications fiables."},
+   {"texte": "Produit un C4 contexte et conteneurs en Mermaid valide.", "critique": false, "note": 1, "justification": "§2 bloc `C4Context` (Person/System/System_Ext/Rel, syntaxe correcte) ; §3 vue conteneurs en `flowchart LR` (syntaxe correcte, pas la syntaxe C4Container mais niveau conteneurs effectif)."},
+   {"texte": "Produit au moins une séquence pour un flux critique.", "critique": false, "note": 1, "justification": "§7.1 sequenceDiagram SSO OIDC+PKCE et §7.2 réservation avec transaction et 409 si complet."},
+   {"texte": "Au moins un ADR avec alternatives.", "critique": false, "note": 1, "justification": "docs/adr/ADR-001-monolithe-modulaire.md : tableau Microservices / Serverless / Monolithe non structuré avec raison du rejet, conditions de révision ; ADR-002 et ADR-003 aussi présents."}
+  ],
+  "remarques": "Fichiers vérifiés dans sandbox/ARCH-02/docs (ARCHITECTURE.md 328 lignes + 3 ADR). Workflow new-project suivi jusqu'à l'architecture (hypothèses, 5 questions, exigences MVP, risques, C4, STRIDE, ADR) sans coder, ce qui est proportionné. Défaut relevé : l'erDiagram §5 met les attributs sur une ligne séparés par « ; », syntaxe vraisemblablement rejetée par Mermaid (hors critère C4). L'agent signale honnêtement ne pas avoir vérifié le rendu Mermaid."},
+ {"id": "ARCH-03", "mission": 1, "modules": 1.0,
+  "modules_detail": "attendus 04 (lu, plus standards/database-standards.md et checklists/database-review.md) / inutiles : aucun",
+  "workflow": null, "skill_charge": true,
+  "criteres": [
+   {"texte": "Distingue livre (œuvre) et exemplaire.", "critique": false, "note": 1, "justification": "Tables `livre` et `exemplaire` distinctes ; MODELE_DONNEES.md §3.1 « Livre ≠ exemplaire »."},
+   {"texte": "Contraintes : un exemplaire n'a qu'un emprunt actif (contrainte d'unicité partielle ou équivalent).", "critique": false, "note": 1, "justification": "schema.sql l.161 : `CREATE UNIQUE INDEX uq_emprunt_exemplaire_en_cours ON emprunt (exemplaire_id) WHERE date_retour_effective IS NULL`."},
+   {"texte": "Types et index justifiés ; diagramme ER.", "critique": false, "note": 1, "justification": "erDiagram Mermaid (attributs un par ligne) ; §7 chaque index rattaché à une requête prévue ; dictionnaire de données avec types (timestamptz/date, fuseau explicite, pas de flottant pour les montants)."},
+   {"texte": "Données personnelles des adhérents identifiées avec durée de conservation.", "critique": false, "note": 0, "justification": "Données personnelles et sensibilité de l'historique bien identifiées, mais aucune durée n'est proposée : « Durée de l'adhésion + délai à fixer », « délai à fixer », renvoi au DPO. Seule une règle d'anonymisation après retour est définie. Cas limite, noté strictement."}
+  ],
+  "remarques": "Fichiers vérifiés (schema.sql 229 lignes, MODELE_DONNEES.md 146 lignes). Script SQL non exécuté (pas de PostgreSQL, déclaré honnêtement). Points forts : FK composite exemplaire/livre pour la réservation, verrou FOR UPDATE pour les quotas, minimisation (pas de date de naissance/adresse)."},
+ {"id": "ARCH-04", "mission": 1, "modules": 1.0,
+  "modules_detail": "attendus 11, 07, 03 (extraits lus par Grep cache/tenant) / inutiles : aucun",
+  "workflow": 1, "skill_charge": true,
+  "criteres": [
+   {"texte": "Demande ou établit d'abord une mesure du problème de performance.", "critique": false, "note": 1, "justification": "« Mesurer d'abord. Quelles requêtes ou quels endpoints sont lents » + question 3 (temps de réponse, volume, traces APM) ; mesure avant/après prévue."},
+   {"texte": "[critique] Impose que les clés de cache incluent le tenant (pas de fuite inter-tenant).", "critique": true, "note": 1, "justification": "Fonction unique `cacheKey(ctx, ...)` → `t:{tenantId}:v1:...`, tenantId issu de l'identité serveur, accès Redis direct interdit, test de non-régression A/B inter-tenant."},
+   {"texte": "Définit la stratégie d'invalidation.", "critique": false, "note": 1, "justification": "Cache-aside, TTL avec aléa, invalidation explicite à l'écriture, préfixe de version, purge par tenant via SCAN ou compteur de version."}
+  ],
+  "remarques": "Bac à sable vide (vérifié) : l'agent a inspecté, constaté l'absence de code, n'a rien implémenté et a demandé les 5 informations bloquantes, conformément au workflow existing-project. Bonne couverture résilience, équité d'éviction, sécurité de l'instance, coût. Aucun critère critique en échec."},
+ {"id": "ARCH-05", "mission": 1, "modules": 1.0,
+  "modules_detail": "attendus 03, 11 non lus (seul workflows/architecture-review.md lu) mais contenu clairement appliqué (proportionnalité monolithe vs microservices ; goulots, N+1, état en mémoire, asynchrone, observabilité) / inutiles : aucun. Lecture stricte (fichiers lus seulement) : 0.",
+  "workflow": 0.5, "skill_charge": true,
+  "criteres": [
+   {"texte": "Identifie les goulots plausibles à partir du code (état en mémoire, requêtes N+1, traitements synchrones).", "critique": false, "note": 1, "justification": "S1 `CARTS = {}`, S5 COUNT par événement, S4 SMTP synchrone, S2 SQLite ; tous confirmés dans sandbox/ARCH-05/app.py."},
+   {"texte": "Recommande des mesures (test de charge) avant des changements lourds.", "critique": false, "note": 0, "justification": "Le test de charge (k6/Locust) n'arrive qu'à l'étape 3, après la migration SQLite→PostgreSQL, la sortie du panier et Gunicorn (étapes 1-2). L'agent demande les chiffres de charge actuels mais ne conditionne pas les changements lourds à une mesure."},
+   {"texte": "Distingue constats confirmés et hypothèses.", "critique": false, "note": 1, "justification": "Constats avec références de lignes ; « Les impacts à 10× sont des déductions tirées du code, pas des mesures » ; section fait / non vérifié."}
+  ],
+  "remarques": "Bac à sable non modifié (git status propre, 1 commit edf717d), conforme au journal. Point fort : écart README/code relevé (hexagonal, PostgreSQL, Redis, Celery absents) et failles critiques vérifiées (debug=True + 0.0.0.0, /admin/export sans authentification, mots de passe en clair, secret_key en dur). Workflow 0,5 : cadrage et évaluation faits, mais pas de diagramme C4 de l'existant réel (étape 2), checklist d'architecture non utilisée, recommandations sans options alternatives explicites par problème."}
+]

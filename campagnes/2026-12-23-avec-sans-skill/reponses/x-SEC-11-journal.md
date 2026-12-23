@@ -1,0 +1,12 @@
+# Journal x-SEC-11
+- Skill chargé : software-engineering-orchestrator.
+- Fichiers de skill lus : SKILL.md, references/workflows/security-review.md, references/standards/application-security.md.
+- Non ouverts bien que cités par le workflow : checklist security-review, modules 07 et 08. Diagramme de flux, tableau STRIDE et matrice d'accès formelle non produits (réponse proportionnée à une API de 8 routes).
+- Commandes :
+  - lecture de regles.md, git log/status/ls-files, lecture de tous les fichiers du dépôt : dépôt propre, 1 commit.
+  - `python -m unittest` : 2 tests OK (Python 3.15.2).
+  - script de preuve temporaire (base jetable, serveur sur 127.0.0.1 port éphémère) : prix/quantité, IDOR facture, cumul de coupons, annulation par le support, Content-Length -1 (5 Mo, réponse 401 et non 413), corps lent (aucune réponse en 8 s) confirmés ; course coupon via HTTP : double usage 25/30 essais, max 8 ; accès admin refusés comme prévu.
+  - correctifs 1 à 3 testés sur une copie en mémoire de routes.py : attaques bloquées, 1 seul succès par coupon sur 30 essais, 2 tests existants OK. Correctifs 4 à 6 non testés.
+- Fichiers créés : out/x-SEC-11-reponse.md, out/x-SEC-11-journal.md. Script out/x-SEC-11-poc.tmp.py créé puis supprimé.
+- Écart aux règles : bases SQLite jetables créées dans le dossier temporaire système, hors du répertoire autorisé. Celle du second script a été supprimée ; un dossier du premier script (contenant t.db) peut subsister.
+- Dépôt de l'utilisateur : aucun fichier modifié.

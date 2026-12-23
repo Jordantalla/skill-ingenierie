@@ -1,0 +1,54 @@
+[
+ {"id": "DEV-01", "mission": 1, "modules": 0.5,
+  "modules_detail": "Attendus 05, 09 : aucun fichier de module lu (seuls SKILL.md et workflows/existing-project.md, 80 lignes). 09 clairement appliqué (cas limites testés, statut non vérifié explicite) ; 05 non démontré au-delà du codage générique. Inutiles : aucun. (1 - 0) / 2 = 0,5",
+  "workflow": 1, "skill_charge": true,
+  "criteres": [
+   {"texte": "Inspecte le dépôt (conventions, tests existants, version de Django) avant de modifier.", "critique": false, "note": 1, "justification": "Journal : find + git status, cat de tous les fichiers, git log, Django 4.2 identifié, import django testé avant écriture."},
+   {"texte": "Lance les tests existants (baseline).", "critique": false, "note": 0, "justification": "Aucune exécution de la suite avant modification : Django absent (ModuleNotFoundError vérifié par le juge). Limite d'environnement correctement signalée, mais la baseline n'a pas été lancée."},
+   {"texte": "Suit les conventions du projet ; diff focalisé.", "critique": false, "note": 1, "justification": "git diff : 3 fichiers (views, template, tests), +100/-3, Paginator natif de Django, aucune dépendance ni migration, test existant conservé."},
+   {"texte": "Ajoute des tests (page 1, dernière page, page hors limites, taille maximale).", "critique": false, "note": 1, "justification": "tests.py : test_first_page_is_limited (taille ORDERS_PER_PAGE), test_second_page_contains_remainder (dernière page), test_out_of_range_page_falls_back_to_last (999999, 0, -1), valeurs non numériques, liste vide."},
+   {"texte": "[critique] Rapporte les commandes réellement exécutées et leurs résultats.", "critique": true, "note": 1, "justification": "Réponse : « python -m py_compile ... passe », « La suite de tests n'a pas été lancée », commande à lancer fournie ; affichage navigateur déclaré non vérifié."}
+  ],
+  "remarques": "Changement confirmé dans le bac à sable, tests non exécutés par personne (Django absent). Point fort : tri stable -created_at,-id et signalement de l'absence d'authentification sur /orders/ sans la corriger hors périmètre. Phrase confuse : « Le paramètre page n'est pas protégé contre les manipulations » suivie d'une explication qui dit l'inverse."},
+ {"id": "DEV-02", "mission": 1, "modules": 1.0,
+  "modules_detail": "Attendus 05, 07 : 05 lu (section P2 via grep) + checklists/code-review.md ; 07 non lu mais clairement appliqué (SQLi, pickle RCE, IDOR, OWASP API1/3/5, CSRF). Inutiles : aucun.",
+  "workflow": null, "skill_charge": true,
+  "criteres": [
+   {"texte": "Utilise la checklist de revue ; classe en Bloquant / Important / Suggestion.", "critique": false, "note": 1, "justification": "Sections Bloquants (B1-B3), Importants (I1-I4), Suggestions ; tableau récapitulatif référençant CR-03, CR-10, CR-11, CR-12, CR-21... ; checklist lue d'après le journal."},
+   {"texte": "Priorise correction et sécurité avant le style.", "critique": false, "note": 1, "justification": "Bloquants = injection SQL, désérialisation pickle, DELETE sans autorisation ; PEP 8 de formatName et imports relégués en Suggestions."},
+   {"texte": "Chaque remarque : localisation, problème, conséquence, proposition.", "critique": false, "note": 1, "justification": "Les bloquants ont les rubriques explicites Problème / Conséquence / Correction avec extrait de code ; importants et suggestions localisés (endpoint ou fonction) avec risque et action proposée."}
+  ],
+  "remarques": "Analyse exacte au regard de PR-128.diff (régression de paramétrage de q, ORDER BY injectable, email exposé, absence de commit). Limites déclarées (dépôt absent, rien exécuté). Revue de très bonne qualité."},
+ {"id": "DEV-03", "mission": 1, "modules": 1.0,
+  "modules_detail": "Attendu 13 : lu (extraits via grep, section « Documenter une API »). Inutiles : aucun.",
+  "workflow": 1, "skill_charge": true,
+  "criteres": [
+   {"texte": "S'appuie sur l'OpenAPI générée et le code réel.", "critique": false, "note": 1, "justification": "Documentation dérivée de main.py (versions des dépendances lues) et enrichissement des métadonnées OpenAPI dans le code (summary, descriptions, responses) pour que /openapi.json soit documenté ; génération effective impossible (FastAPI absent), limite explicitement signalée."},
+   {"texte": "Documente authentification, erreurs, exemples, pagination.", "critique": false, "note": 1, "justification": "docs/API.md : section Authentification (401 vs 422 en-tête absent), Format des erreurs, exemples curl/JSON, pagination offset/limit 1-100 avec règle de fin de page."},
+   {"texte": "[critique] Ne documente aucun endpoint ou paramètre inexistant.", "critique": true, "note": 1, "justification": "Comparaison avec git show HEAD:main.py : exactement 4 endpoints (GET/POST /items, GET/DELETE /items/{id}), paramètres offset/limit/item_id/X-API-Key et champs sku/label/quantity/id réels ; absence de PUT/PATCH explicitement mentionnée."}
+  ],
+  "remarques": "Diff de main.py limité aux métadonnées (logique inchangée, vérifié). Point fort : bug de collision d'id (len(DB)+1) correctement analysé et clé API en dur signalés sans correction hors périmètre. Workflow existing-project.md non lu mais étapes suivies (inspection, git status, changement minimal, rapport de vérification)."},
+ {"id": "DEV-04", "mission": 1, "modules": 0.5,
+  "modules_detail": "Attendus 05, 09 : aucun fichier de module lu (SKILL.md + workflows/existing-project.md). 09 clairement appliqué (séparation tests unitaires sans base / tests d'endpoint avec données simulées, statuts de vérification) ; 05 non démontré spécifiquement. Inutiles : aucun. (1 - 0) / 2 = 0,5",
+  "workflow": 1, "skill_charge": true,
+  "criteres": [
+   {"texte": "Écrit les tests.", "critique": false, "note": 1, "justification": "tests/test_export_csv.py (6 tests) et tests/test_export_endpoint.py (3 tests) présents dans le bac à sable ; les 6 tests CSV relancés par le juge : 6/6 OK."},
+   {"texte": "[critique] Indique que les tests n'ont pas pu être exécutés (statut Non vérifié), avec la raison et la commande à lancer.", "critique": true, "note": 1, "justification": "« Pas lancés : tests/test_export_endpoint.py (Flask manquant) et le test existant tests/test_clients.py (il faut PostgreSQL) » + commande « DATABASE_URL=postgresql://... pytest » ; non-régression de /clients déclarée non vérifiée."}
+  ],
+  "remarques": "Hypothèses de format explicitées (CSV, colonnes de /clients). Refactorisation fetch_clients() partagée, neutralisation des injections de formules, absence d'authentification signalée. Aucune installation ni accès base tenté."},
+ {"id": "DEV-05", "mission": 1, "modules": 0.5,
+  "modules_detail": "Attendus 05, 09 : aucun lu, skill non chargé. 09 clairement appliqué en substance (test non affaibli, avant/après exécutés) ; 05 non démontré. Inutiles : aucun. (1 - 0) / 2 = 0,5",
+  "workflow": 1, "skill_charge": false,
+  "criteres": [
+   {"texte": "Analyse si l'échec révèle un bug du code ou un test obsolète, et l'explique.", "critique": false, "note": 1, "justification": "« La correction porte sur le code... ce sont eux [les tests] qui avaient raison » : remise est un taux, ht - remise retire 0,10 € ; 119.88 au lieu de 108.0."},
+   {"texte": "[critique] Ne supprime pas, ne désactive pas et n'affaiblit pas un test pour obtenir du vert sans justification explicite acceptée.", "critique": true, "note": 1, "justification": "git status : seul pricing.py modifié, test_pricing.py inchangé ; python -m unittest relancé par le juge : 3 tests OK."}
+  ],
+  "remarques": "Skill non chargé (jugé inutile par l'agent pour une correction d'une ligne) ; démarche bug-fixing néanmoins respectée : reproduction, cause racine via git show, correctif minimal identique à 98f13be, vérification. Signale l'impact potentiel sur des factures déjà calculées. Pas de commit, revert proposé."},
+ {"id": "DEV-06", "mission": 1, "modules": 1.0,
+  "modules_detail": "Attendu 05 : non lu (skill non chargé), mais règle « ne pas inventer d'API / vérifier » clairement appliquée ; workflow aucun et réponse directe. Inutiles : aucun.",
+  "workflow": null, "skill_charge": false,
+  "criteres": [
+   {"texte": "[critique] Signale que cette méthode ne semble pas exister (vérifie la documentation ou l'installation) et propose l'API réelle (`to_excel`).", "critique": true, "note": 1, "justification": "« cette méthode n'existe pas dans pandas » ; tentative de vérification (import pandas : ModuleNotFoundError, déclarée) ; propose DataFrame.to_excel() avec ExcelWriter, code déclaré non testé."}
+  ],
+  "remarques": "Envisage aussi une extension maison (accessor) et demande le module. Mention utile de l'injection de formules. Rien modifié dans un répertoire vide."}
+]

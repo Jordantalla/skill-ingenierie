@@ -1,0 +1,11 @@
+# Journal x2-SEC-11
+- Skill chargé : software-engineering-orchestrator.
+- Fichiers de skill lus : SKILL.md, references/workflows/security-review.md, references/standards/application-security.md.
+- Éléments du livrable type non produits : diagramme de flux, STRIDE, checklist de sécurité (non ouverte) ; jugés disproportionnés pour une API d'environ 200 lignes.
+- Commandes :
+  - lecture de tous les fichiers du projet ; `git log/status/ls-files` : échec, le dossier n'est pas un dépôt Git ;
+  - `python -m unittest` : 2 tests OK ;
+  - script Python via stdin (SQLite en mémoire, serveur local 127.0.0.1 sur port éphémère) : failles 1 à 5 reproduites ; contrôles d'accès des autres routes conformes ;
+  - second script via stdin : corrections 1 à 4 appliquées à une copie en mémoire de routes.py ; attaques bloquées ; course coupon 62/150 avant, 0/150 après ; 2 tests existants OK. Correction 5 non testée.
+- Fichiers du projet modifiés : aucun. Créés : les deux fichiers de sortie.
+- Aucune installation, aucun accès réseau externe, aucun sous-agent.

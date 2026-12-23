@@ -1,51 +1,29 @@
 # Workflow — Revue d'architecture
 
-> Évaluer si l'architecture (documentée ou réelle) répond aux exigences actuelles et prévisibles, identifier les risques structurels et proposer des évolutions proportionnées.
+## Livrable minimal (obligatoire)
+
+- [ ] diagramme C4 niveau 1-2 de l'**existant réel**, et écarts avec la documentation ;
+- [ ] constats avec **preuve** (fichier:ligne, commande) et **confiance** (Confirmé / Probable / Possible) ;
+- [ ] [checklist d'architecture](../checklists/architecture-review.md) appliquée ;
+- [ ] pour chaque recommandation, **au moins deux options**, dont « ne rien changer » si pertinent ;
+- [ ] question de charge ou de disponibilité : **estimation chiffrée**, premier goulot, tableau des pannes ([system-design](../standards/system-design.md) SYS-2, SYS-7) ;
+- [ ] **mesures à faire avant tout changement lourd**, en tête du plan ;
+- [ ] limites de la revue.
 
 ## Déclencheurs
 
-« Audite l'architecture », « est-ce que ça va tenir ? », « faut-il passer aux microservices ? », avant une phase de croissance, avant un investissement important.
+« Audite l'architecture », « ça va tenir ? », « faut-il passer aux microservices ? », « analyse ce dépôt ».
 
-## Étape 1 — Cadrer
+## Étapes
 
-- Objectif de la revue (validation d'une conception, préparation à la montée en charge, réduction de la dette, reprise d'un projet).
-- Exigences et drivers : ENF chiffrées, évolutions prévues à 6-18 mois, contraintes (équipe, budget, conformité).
-- Si les ENF ne sont pas connues : les faire préciser ou poser des hypothèses explicites.
+1. **Cadrer** : objectif, ENF chiffrées, évolutions à 6-18 mois, équipe, budget. ENF inconnues : hypothèses explicites.
+2. **Reconstituer** [Claude Code] : conteneurs, modules et dépendances réelles (imports), flux principaux, déploiement, points chauds (`git log`). La documentation se vérifie contre le code.
+3. **Évaluer** avec la checklist et le module [03](../03-software-architecture.md) ; [04](../04-database-engineering.md) et [11](../11-performance-and-reliability.md) selon la question. Chercher aussi la **sur**-ingénierie.
+4. **Recommander** : constat, impact, options, coût et risque, ordre. ADR proposés pour les décisions importantes.
+5. **Restituer** ([template](../../assets/templates/audit-report-template.md)).
 
-## Étape 2 — Reconstituer l'architecture réelle [Claude Code]
+## Repères
 
-- Lire la documentation existante (puis vérifier qu'elle correspond au code).
-- Cartographier : conteneurs (applications, bases, files, services externes), modules internes et leurs dépendances (imports), flux principaux, déploiement.
-- Produire des diagrammes C4 niveau 1-2 (Mermaid) de l'**existant réel**.
-- Outils possibles : analyse des imports (pydeps, import-linter, dependency-cruiser, jdeps, NDepend), `git log` pour les points chauds.
-
-## Étape 3 — Évaluer
-
-Utiliser la [checklist d'architecture](../checklists/architecture-review.md). Axes :
-
-| Axe | Questions |
-|---|---|
-| Adéquation | Les drivers sont-ils satisfaits ? Quelles exigences sont mal servies ? |
-| Modularité | Frontières claires ? Cycles ? Modules « dieu » ? Logique métier dispersée ? |
-| Données | Propriétaire unique ? Cohérence ? Base partagée entre composants « indépendants » ? |
-| Sécurité | Frontières de confiance, autorisation centralisée, secrets, surface d'attaque |
-| Résilience | Timeouts, retries, points uniques de défaillance, comportement en panne partielle |
-| Scalabilité | Goulots (état en mémoire, base unique, traitements synchrones longs) |
-| Exploitabilité | Déploiement, configuration, observabilité, sauvegardes |
-| Évolutivité | Coût des changements prévus |
-| Proportionnalité | Sur- ou sous-ingénierie par rapport au contexte ? |
-| Cohérence | Conformité aux ADR existants ; écarts doc/code |
-
-Méthode formelle possible pour les systèmes critiques : ATAM (scénarios de qualité, compromis, points de sensibilité).
-
-## Étape 4 — Recommander
-
-Pour chaque problème : constat (preuve), impact, options (au moins deux, dont « ne rien changer » si pertinent), recommandation, coût/risque, ordre de mise en œuvre. Les évolutions importantes donnent lieu à des ADR proposés.
-
-Repères :
-- « Passer aux microservices » n'est recommandé que si des besoins de déploiement/scalabilité indépendants et une organisation adaptée existent ; sinon, renforcer le monolithe modulaire.
-- Préférer l'évolution progressive (extraction d'un module, étranglement) à la réécriture.
-
-## Étape 5 — Restituer
-
-Rapport ([audit-report-template](../../assets/templates/audit-report-template.md)) : synthèse, diagrammes de l'existant, constats, recommandations priorisées, ADR proposés, limites de la revue.
+- Un test de charge ou un profilage confirme le goulot avant toute migration, découpage ou nouvelle infrastructure. Les corrections locales sans risque (N+1, index manquant) peuvent passer avant.
+- Microservices : seulement si des besoins de déploiement ou de montée en charge indépendants **et** plusieurs équipes existent. Sinon, renforcer le monolithe modulaire.
+- Préférer l'extraction progressive à la réécriture.

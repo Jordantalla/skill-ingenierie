@@ -1,0 +1,20 @@
+# /etc/systemd/system/pret.service
+[Unit]
+Description=API de prêt de matériel
+After=network.target
+
+[Service]
+User=pret
+WorkingDirectory=/opt/pret
+ExecStart=/usr/bin/python3 server.py --port 8000 --db /var/lib/pret/pret.db --trust-proxy
+StateDirectory=pret
+StateDirectoryMode=0700
+UMask=0077
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

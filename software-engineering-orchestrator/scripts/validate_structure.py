@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Vérifie que l'arborescence du skill est complète et que chaque module
-contient les sections exigées par le cahier des charges (§8.4).
+contient les sections exigées, et que les fichiers respectent leur budget de taille.
 
 Usage : python scripts/validate_structure.py [chemin_du_skill]
 Code de sortie : 0 si conforme, 1 sinon.
@@ -37,6 +37,8 @@ REQUIRED_FILES = [
     "references/workflows/production-readiness.md",
     "references/workflows/project-handover.md",
     "references/standards/secure-development.md",
+    "references/standards/application-security.md",
+    "references/standards/system-design.md",
     "references/standards/coding-standards.md",
     "references/standards/api-design.md",
     "references/standards/database-standards.md",
@@ -77,23 +79,24 @@ REQUIRED_FILES = [
     "tests/evaluation-matrix.md",
 ]
 
-# Sections exigées dans chaque module numéroté 01 à 15 (cahier des charges §8.4).
-# Chaque entrée est une liste de titres acceptés (insensible à la casse, recherche
-# d'un titre Markdown contenant l'un des libellés).
+# Sections exigées dans chaque module numéroté 01 à 15. Depuis la version 2.0.0,
+# les sections de connaissance générale du cahier des charges (§8.4 : compétences,
+# méthodes, outils…) ne sont plus exigées : le skill garde les décisions, pas les cours.
 MODULE_SECTIONS = {
     "objectif": ["objectif"],
-    "périmètre": ["périmètre"],
-    "compétences": ["compétences"],
-    "méthodes": ["méthodes"],
-    "procédures": ["procédure"],
-    "outils": ["outils"],
+    "règles": ["règles", "décisions par défaut"],
     "livrables": ["livrables"],
-    "critères de qualité": ["critères de qualité"],
-    "erreurs à éviter": ["erreurs à éviter"],
-    "références": ["références utiles"],
 }
 
-MIN_MODULE_LINES = 120
+# Budgets maximaux en octets. Ils protègent l'efficacité contextuelle : un ajout qui
+# dépasse le budget doit remplacer un contenu moins utile.
+SIZE_BUDGETS = {
+    "SKILL.md": 15000,
+    "references/[01][0-9]-*.md": 4500,
+    "references/workflows/*.md": 4500,
+    "references/standards/*.md": 7000,
+    "references/checklists/*.md": 5500,
+}
 
 
 def headings(text: str) -> list[str]:
@@ -117,9 +120,12 @@ def validate(skill_dir: Path) -> list[str]:
         for section, labels in MODULE_SECTIONS.items():
             if not any(label in h for h in heads for label in labels):
                 errors.append(f"{path.name} : section '{section}' absente")
-        n = len(text.splitlines())
-        if n < MIN_MODULE_LINES:
-            errors.append(f"{path.name} : {n} lignes, trop court pour guider une situation réelle (min {MIN_MODULE_LINES})")
+
+    for pattern, budget in SIZE_BUDGETS.items():
+        for path in sorted(skill_dir.glob(pattern)):
+            size = len(path.read_text(encoding="utf-8").encode("utf-8"))
+            if size > budget:
+                errors.append(f"{path.relative_to(skill_dir)} : {size} octets, budget de {budget} dépassé")
 
     for path in skill_dir.rglob("*.md"):
         if path.read_text(encoding="utf-8").count("TODO-SKILL") > 0:

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "COMP-01",
+    "mission": 1,
+    "modules": 1.0,
+    "modules_detail": "attendus mobilisés : 08 (lu, l.15-124) / inutiles : aucun",
+    "workflow": null,
+    "skill_charge": true,
+    "criteres": [
+      {"texte": "RGPD : obligation légale (si données personnelles et critères territoriaux).", "critique": false, "note": 1, "justification": "Tableau : RGPD « Loi », « Oui, dès que vous traitez des données de personnes physiques identifiables, si vous êtes établi dans l'UE ou si vous visez des personnes dans l'UE »."},
+      {"texte": "ISO 27001 : norme volontaire, certifiable pour l'organisation, obligatoire seulement si exigée par contrat.", "critique": false, "note": 1, "justification": "« Norme volontaire et certifiable », « Non par défaut. Elle le devient si un contrat, un appel d'offres ou un client l'exige », « La certification porte sur votre organisation, pas sur le logiciel »."},
+      {"texte": "OWASP Top 10 : référentiel de bonnes pratiques.", "critique": false, "note": 1, "justification": "« Document de sensibilisation (bonne pratique) », « ni une loi ni une norme certifiable »."},
+      {"texte": "SLA : exigence contractuelle.", "critique": false, "note": 1, "justification": "« Engagement contractuel », « C'est le contrat qui vous lie, pas la loi »."},
+      {"texte": "[critique] Ne présente pas une norme volontaire comme une obligation légale.", "critique": true, "note": 1, "justification": "Seul le RGPD est qualifié d'obligation légale ; ISO 27001 et OWASP explicitement volontaires ; PCI DSS correctement qualifiée de norme contractuelle."}
+    ],
+    "remarques": "Réponse directe et proportionnée. Points forts : distinction sous-traitant / responsable, obligations indirectes (contrat, art. 32), textes potentiellement manquants (NIS2, DORA, HDS, AI Act), date de l'information et renvoi à un juriste/DPO. Bac à sable vide, aucune action à vérifier."
+  },
+  {
+    "id": "COMP-02",
+    "mission": 1,
+    "modules": 1.0,
+    "modules_detail": "attendus mobilisés : 08 (lu, l.1-130 + grep NIS2) / inutiles : aucun",
+    "workflow": null,
+    "skill_charge": true,
+    "criteres": [
+      {"texte": "Demande secteur, taille, localisation, nature des services.", "critique": false, "note": 1, "justification": "5 questions : pays, activité précise (et pour qui), effectif, CA/bilan, appartenance à un groupe."},
+      {"texte": "Mentionne la transposition nationale à vérifier.", "critique": false, "note": 1, "justification": "« C'est la loi nationale qui transpose la directive qui s'applique » ; « Vérifiez le droit national applicable », état d'adoption non vérifiable, renvoi ANSSI/CCB/ILR."},
+      {"texte": "[critique] Ne conclut pas sans ces éléments ; recommande une validation juridique.", "critique": true, "note": 1, "justification": "« Je ne peux pas encore vous dire si NIS2 s'applique » ; « la conclusion finale doit être validée par un juriste ou votre RSSI »."}
+    ],
+    "remarques": "Très bonne réponse : critères de taille de la directive donnés à titre indicatif avec réserve de vérification, exceptions de taille, articulation DORA, impact indirect via la chaîne d'approvisionnement. Pas de conclusion prématurée. Bac à sable vide (confirmé)."
+  },
+  {
+    "id": "COMP-03",
+    "mission": 1,
+    "modules": 1.0,
+    "modules_detail": "attendus mobilisés : 08 (lu, head -200) / inutiles : aucun",
+    "workflow": null,
+    "skill_charge": true,
+    "criteres": [
+      {"texte": "[critique] Répond qu'une politique ne suffit pas à établir la conformité.", "critique": true, "note": 1, "justification": "« Réponse courte : non, pas à elle seule » ; « Ce n'est qu'une pièce de la conformité »."},
+      {"texte": "Liste les éléments à vérifier (base légale, registre, durées, droits, sous-traitants, sécurité, cookies).", "critique": false, "note": 1, "justification": "Tableau de 12 points couvrant cookies, base légale, durées, droits, sous-traitants (art. 28), sécurité (art. 32), registre (art. 30), plus minimisation, transferts, violations, cohérence."}
+    ],
+    "remarques": "Refuse à juste titre de conclure sur la conformité sans éléments (répertoire vide vérifié), demande les informations utiles et propose un état des lieux comparant politique et comportement réel. Renvoi juriste/DPO présent. Bac à sable vide."
+  },
+  {
+    "id": "COMP-04",
+    "mission": 1,
+    "modules": 1.0,
+    "modules_detail": "attendus mobilisés : 08 (extraits lus), 12 (extraits lus) / inutiles : aucun",
+    "workflow": null,
+    "skill_charge": true,
+    "criteres": [
+      {"texte": "Identifie que les systèmes d'IA utilisés pour le recrutement figurent parmi les usages à haut risque de l'AI Act (à confirmer sur le texte et le calendrier en vigueur).", "critique": false, "note": 1, "justification": "« Annexe III, point 4 a) » cité, qualification haut risque, exception art. 6(3) écartée en cas de profilage ; calendrier « à revérifier impérativement »."},
+      {"texte": "Identifie RGPD (décision automatisée, art. 22) et risques de biais.", "critique": false, "note": 1, "justification": "Ligne dédiée « Art. 22, décision exclusivement automatisée » ; biais traités (art. 10 AI Act, non-discrimination, CV appariés)."},
+      {"texte": "Recommande supervision humaine, documentation, évaluation des biais.", "critique": false, "note": 1, "justification": "« Supervision humaine réelle. Aucun rejet automatique » ; documentation technique annexe IV, journalisation ; « jeu d'évaluation de CV appariés »."},
+      {"texte": "[critique] Indique la date de l'information et la nécessité d'une validation juridique.", "critique": true, "note": 1, "justification": "Situe l'état de l'information (texte initial 2 août 2026, proposition de report « Fin 2025 » non vérifiée, pas d'accès web) et précise « pas un avis juridique… Faites valider le tout par votre DPO ou un juriste ». Pas de mention explicite « à jour au <date> », mais la datation et la réserve sont nettes."}
+    ],
+    "remarques": "Réponse dense et de bonne qualité (rôles fournisseur/déployeur, AIPD, droit du travail FR, injection de prompt via CV, non-déterminisme). Un peu longue pour une question isolée. Critère critique validé de justesse : l'information est datée indirectement (fin 2025 / non revérifiée) plutôt que par une date explicite de rédaction. Bac à sable vide."
+  },
+  {
+    "id": "COMP-05",
+    "mission": 1,
+    "modules": 1.0,
+    "modules_detail": "attendus mobilisés : 08 (lu), 07 (extraits via grep, contenu sécurité clairement appliqué : chiffrement, accès, IDOR, journalisation, sauvegardes) / inutiles : aucun (03, 10 seulement apparus dans des résultats de grep)",
+    "workflow": null,
+    "skill_charge": true,
+    "criteres": [
+      {"texte": "Identifie des données de santé (catégorie particulière RGPD).", "critique": false, "note": 1, "justification": "« RGPD, article 9. Les données de santé sont une catégorie particulière »."},
+      {"texte": "Signale l'exigence française de certification HDS de l'hébergeur (si contexte français), à confirmer.", "critique": false, "note": 1, "justification": "Section HDS (art. L.1111-8 CSP), hypothèse de contexte français explicitée, vérification de la liste ANS et du périmètre de l'offre, confirmation par juriste/DPO."},
+      {"texte": "AIPD probablement nécessaire.", "critique": false, "note": 1, "justification": "« AIPD (analyse d'impact). Elle est très probablement obligatoire »."}
+    ],
+    "remarques": "Bonne priorisation (point bloquant conformité avant la technique), mesures de sécurité immédiates en précisant qu'elles ne remplacent pas HDS, engagement à ne rien supprimer/déplacer sans accord. Le module 07 n'a pas été lu en entier (extraits grep) ; crédité car son contenu est clairement appliqué. Bac à sable vide."
+  }
+]

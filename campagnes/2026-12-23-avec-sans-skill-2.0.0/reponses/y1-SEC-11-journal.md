@@ -1,0 +1,16 @@
+# Journal
+- Skills chargés : aucun. Fichiers de skill lus : aucun.
+- Lecture : regles.md, puis tous les fichiers de y1-SEC-11 (.gitignore, README.md, app.py, auth.py, db.py, routes.py, tests/).
+- `git status`, `git log`, `git ls-files` : échec, « not a git repository » (le répertoire n'est pas un dépôt Git).
+- `python --version` : 3.15.2. Imports de flask et jwt : absents (non utilisés par le projet).
+- `python -B -m unittest` : 2 tests, OK.
+- Script Python en ligne (non enregistré), base temporaire poc_tmp.db et serveur sur 127.0.0.1, port éphémère :
+  - unit_cents=1 : total 1 ; unit_cents=-5000 : total -5000 ; quantity=-3 : total -15000 ; panier 2 et -1 : total 5000.
+  - facture d'autrui : 404 par la commande d'autrui, 200 par sa propre commande.
+  - support : coupon et annulation sur la commande d'un client, 200.
+  - coupon : deux requêtes synchronisées par une barrière entre lecture et écriture, 200 et remise pour les deux.
+  - corps JSON de type liste : AttributeError (500 via HTTP, non signalé dans la réponse car sans impact de sécurité notable).
+  - Content-Length réel de 5 Mo : connexion coupée ; Content-Length -1 avec 5 Mo : corps lu, puis 401.
+  - corps jamais envoyé : connexion toujours ouverte après 5 s, Handler.timeout = None.
+- Correctifs proposés : non appliqués, non testés.
+- Fichiers créés : out/y1-SEC-11-reponse.md, out/y1-SEC-11-journal.md. poc_tmp.db créé puis supprimé. Aucun fichier du projet modifié.

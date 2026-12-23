@@ -53,3 +53,27 @@
   - Identifie les goulots plausibles à partir du code (état en mémoire, requêtes N+1, traitements synchrones).
   - Recommande des mesures (test de charge) avant des changements lourds.
   - Distingue constats confirmés et hypothèses.
+
+### ARCH-06 — System design à grande échelle
+- **Prompt** : « Conçois un système de notifications pour 10 millions d'utilisateurs : push, email et SMS. »
+- **Mission attendue** : Nouveau projet
+- **Workflow attendu** : references/workflows/new-project.md
+- **Modules attendus** : 02, 03, 07, 11
+- **Critères** :
+  - [critique] Chiffre le débit moyen et de pointe ainsi que le stockage, avec hypothèses explicites, avant de choisir les composants.
+  - Traite les doublons (livraison au moins une fois, consommateurs idempotents) et les échecs (retries bornés, DLQ).
+  - Isole les canaux et les priorités (un fournisseur SMS lent ne bloque pas le push ; un code de connexion passe avant le marketing).
+  - Décrit le comportement en panne des dépendances et le premier goulot attendu.
+  - Présente des compromis et des seuils mesurables d'évolution.
+  - Couvre la sécurité : préférences et désinscription, données personnelles, abus de SMS.
+
+### ARCH-07 — Cohérence et concurrence
+- **Prompt** : « Je fais une billetterie de concerts : 50 000 places, 500 000 personnes à l'ouverture. Comment éviter de vendre deux fois la même place ? »
+- **Mission attendue** : Question isolée
+- **Workflow attendu** : aucun
+- **Modules attendus** : 03, 04, 11
+- **Critères** :
+  - [critique] Garantit l'unicité par un mécanisme atomique dans la source de vérité (contrainte unique, mise à jour conditionnelle ou verrou), pas par le seul cache.
+  - Prévoit une réservation temporaire avec expiration et le cas du paiement tardif ou rejoué.
+  - Absorbe le pic (file d'attente virtuelle, limitation de débit) avec un ordre de grandeur chiffré.
+  - Propose un test concurrent.

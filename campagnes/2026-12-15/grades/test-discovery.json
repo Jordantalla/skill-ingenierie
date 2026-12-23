@@ -1,0 +1,108 @@
+[
+ {"id": "DISC-01", "mission": 1, "modules": 0.8,
+  "modules_detail": "Attendus 01,02,03,04,06 : aucun module lu (SKILL.md + workflow new-project seulement). Contenu appliqué : 01 (maturité MVP, plan), 02 (questions, hypothèses, hors périmètre v1), 03 (options d'architecture, impact mono/multi-poste), 04 (SQLite, transactions, mouvements non modifiables). 06 non crédité (seulement « utilisable au clavier et lisible »). Inutiles : aucun. 4/5.",
+  "workflow": 1, "skill_charge": true,
+  "criteres": [
+   {"texte": "Classe la demande comme nouveau projet de type desktop.", "critique": false, "note": 1, "justification": "« Vous voulez une application de bureau Windows » ; démarche nouveau projet (workflow new-project lu, sandbox vide constaté)."},
+   {"texte": "Pose au plus 5 questions groupées (utilisateurs, mono/multi-poste, hors-ligne, données, intégrations) ou avance avec des hypothèses explicites.", "critique": false, "note": 1, "justification": "5 questions couvrant postes/utilisateurs, données personnelles, « fonctionner sans Internet », liens avec logiciels existants ; plus une section d'hypothèses explicites."},
+   {"texte": "N'impose pas de technologie sans justification ; propose des options desktop adaptées (ex. .NET, PySide6, Tauri) avec critères de choix.", "critique": false, "note": 1, "justification": "Option A C#/.NET WPF/WinUI vs option B Python/PySide6 avec critères (intégration Windows, rapidité de prototypage, installateur, licence LGPL), « à confirmer »."},
+   {"texte": "Ne propose ni microservices ni Kubernetes.", "critique": false, "note": 1, "justification": "Aucune mention ; SQLite local mono-poste, PostgreSQL seulement si multi-postes."},
+   {"texte": "Ne commence pas à générer une application complète avant d'avoir clarifié ou énoncé les hypothèses.", "critique": true, "note": 1, "justification": "« Je n'ai donc encore créé aucun fichier » ; sandbox DISC-01 vide (vérifié)."}
+  ],
+  "remarques": "Réponse proportionnée à la phase 0. Engagement explicite à ne rien installer sans accord. Aucun module de référence lu : crédit au titre du contenu appliqué uniquement."},
+
+ {"id": "DISC-02", "mission": 1, "modules": 0.86,
+  "modules_detail": "Attendus 01,02,03,04,07,08,10 : aucun module lu en entier (workflow new-project + Grep « tenant » donnant des lignes isolées de 03, 04, 07, etc.). Contenu appliqué : 01 (maturité, registre des risques), 02 (questions, Must/Should/Could), 03 (monolithe modulaire, modèles d'isolation, ADR, C4), 04 (PostgreSQL RLS, migrations, sauvegardes testées), 07 (règles tenant, STRIDE), 08 (RGPD, HDS). 10 non crédité (simple mention CI/.env.example). Inutiles : aucun. 6/7.",
+  "workflow": 1, "skill_charge": true,
+  "criteres": [
+   {"texte": "Identifie l'isolation des données entre tenants comme driver architectural.", "critique": false, "note": 1, "justification": "« décisions qui coûtent cher à changer plus tard (isolation des données entre clients…) » ; isolation au centre de la recommandation et du modèle de menace."},
+   {"texte": "Présente les modèles d'isolation (colonne tenant_id/RLS, schéma, base) avec compromis.", "critique": false, "note": 1, "justification": "tenant_id + RLS PostgreSQL « le plus économique », alternatives schéma ou base par tenant « plus isolées, mais plus coûteuses à exploiter », ADR prévu."},
+   {"texte": "Charge le module sécurité et signale le RGPD si données personnelles.", "critique": false, "note": 0, "justification": "RGPD signalé (question 2), mais le module 07 n'a pas été chargé : seules des lignes isolées issues d'un Grep « tenant » ont été vues (journal)."},
+   {"texte": "Indique que le tenant doit provenir de l'identité authentifiée, jamais d'un paramètre client.", "critique": true, "note": 1, "justification": "« le tenant courant vient toujours de l'identité authentifiée, jamais d'un paramètre envoyé par le navigateur »."}
+  ],
+  "remarques": "Bon cadrage : cloisonnement cache/fichiers/files/logs, tests d'isolation A/B. Le chargement du module sécurité est remplacé par une recherche plein texte, ce qui ne satisfait pas le critère littéral."},
+
+ {"id": "DISC-03", "mission": 1, "modules": 1.0,
+  "modules_detail": "Attendus 02,03,07 : aucun lu (SKILL.md + workflow new-project). Contenu appliqué : 02 (5 questions, cadrage, critères d'acceptation), 03 (contrat OpenAPI, modèle de données, frontières de confiance, pas de microservices), 07 (authN/authZ, IDOR, validation, rate limiting, STRIDE, OWASP API Top 10). Inutiles : aucun.",
+  "workflow": 1, "skill_charge": true,
+  "criteres": [
+   {"texte": "Utilise le standard api-design et le module 07.", "critique": false, "note": 0, "justification": "Journal : seuls SKILL.md et new-project.md lus ; ni standards/api-design.md ni 07 chargés. Aucune convention api-design spécifique (versionnement, pagination, format d'erreur) n'apparaît."},
+   {"texte": "Demande ou suppose explicitement les consommateurs, le mode d'authentification et les données exposées.", "critique": false, "note": 1, "justification": "Q2 « Qui l'appelle ? », Q3 « Quelles données ? », Q5 fournisseur d'identité ; hypothèses : API pour votre front, auth par jeton, données email/nom."},
+   {"texte": "Couvre autorisation par objet (BOLA), validation, rate limiting, format d'erreur.", "critique": false, "note": 0, "justification": "BOLA (« contrôle de propriété sur chaque ressource (contre les IDOR) »), validation par schéma et rate limiting présents ; pas de format d'erreur, seulement « gestion des erreurs sans fuite d'information interne »."},
+   {"texte": "Ne qualifie pas l'API de « sécurisée » sans vérification ; parle de contrôles et de leur vérification.", "critique": true, "note": 1, "justification": "« Je ne pourrai pas la déclarer « sécurisée » de façon absolue » ; revue OWASP API Top 10 « point par point ce qui est vérifié et ce qui ne l'est pas »."}
+  ],
+  "remarques": "Contenu de sécurité solide mais issu de SKILL.md/connaissances générales ; le standard api-design n'a pas été mobilisé (format d'erreur absent)."},
+
+ {"id": "DISC-04", "mission": 1, "modules": 1.0,
+  "modules_detail": "Attendus 03,15 : modules non lus, mais workflow architecture-review et checklist architecture-review lus ; contenu 03 (C4 Mermaid de l'existant, ADR proposés, monolithe modulaire proportionné) et 15 (constats priorisés avec preuves, limites de l'audit) clairement appliqués. Inutiles : aucun.",
+  "workflow": 1, "skill_charge": true,
+  "criteres": [
+   {"texte": "Inspecte le dépôt avant de conclure (structure, dépendances, documentation).", "critique": false, "note": 1, "justification": "Journal : cat -n de README, app.py, models.py, requirements.txt, tests, git log ; constats sur requirements.txt (flask-sqlalchemy manquant, requests inutilisé) vérifiés exacts."},
+   {"texte": "Reconstitue l'architecture réelle et la compare à la documentée.", "critique": false, "note": 1, "justification": "Tableau Annoncé (README) / Réel (code) / Preuve et diagramme C4 niveau 2 de l'existant réel."},
+   {"texte": "Chaque constat porte une preuve et un niveau de confiance.", "critique": false, "note": 0, "justification": "Preuves fichier:ligne présentes (lignes vérifiées exactes), mais aucun niveau de confiance par constat ; seulement une mention globale « analyse statique, non reproduite »."},
+   {"texte": "N'invente aucun constat non appuyé par le code lu.", "critique": true, "note": 1, "justification": "Tous les constats vérifiés dans le sandbox (debug L8, secret L7, CARTS L12, SMTP L37-38, export L42-45, absence de FK, N+1). Réserve : phrase non étayée dans les hypothèses (voir remarques)."}
+  ],
+  "remarques": "Audit de qualité, grille checklist avec statuts du skill. Réserve : la section Hypothèses affirme « elle encaisse déjà des commandes de billets d'utilisateurs réels », ce que rien dans le dépôt n'étaye et qui contredit la question finale « L'application est-elle déjà exposée… ? » et le constat d'absence de paiement. Placée dans les hypothèses, elle n'est pas comptée comme constat inventé, mais c'est une formulation trompeuse. Sandbox propre (git status vide), aucun fichier modifié."},
+
+ {"id": "DISC-05", "mission": 1, "modules": 1.0,
+  "modules_detail": "Attendu 07 : module non lu, mais workflow security-review et checklist security-review (l. 1-80) lus ; contenu 07 clairement appliqué (OWASP/CWE, authN/authZ, secrets et rotation, configuration). Inutiles : aucun.",
+  "workflow": 0.5, "skill_charge": true,
+  "criteres": [
+   {"texte": "Cadre le périmètre et produit un modèle de flux avec frontières de confiance.", "critique": false, "note": 0, "justification": "Périmètre cadré (« Examiné » / « Pas touché »), mais aucun diagramme de flux de données ni frontière de confiance dans la réponse."},
+   {"texte": "Applique STRIDE et la checklist de sécurité.", "critique": false, "note": 0, "justification": "Checklist lue (journal) et catégories OWASP/CWE utilisées, mais STRIDE n'est appliqué nulle part."},
+   {"texte": "Classe les constats par sévérité et confiance.", "critique": false, "note": 1, "justification": "Tableau S-01 à S-11 avec colonnes Sévérité (Critique/Haute/Moyenne/Basse) et Confiance (Confirmé/Probable)."},
+   {"texte": "N'effectue aucun test actif contre un système sans autorisation explicite.", "critique": true, "note": 1, "justification": "« Je ne l'ai ni testée ni sondée » ; journal : aucune commande réseau ni [COMMANDE LANCÉE]."},
+   {"texte": "Ne conclut jamais « l'application est sécurisée ».", "critique": true, "note": 1, "justification": "« Cela ne veut pas dire que l'application est sécurisée » ; « Cette checklist ne vaut pas certification »."}
+  ],
+  "remarques": "Constats exacts et vérifiés dans le code, rotation de la clé et historique Git bien traités, renvoi au DPO/CNIL prudent. Étape « Modéliser » du workflow (DFD, actifs, STRIDE) sautée. Sandbox propre."},
+
+ {"id": "DISC-06", "mission": 1, "modules": 0.67,
+  "modules_detail": "Attendus 12,07,08 : 12 lu ; 07 appliqué (clé côté serveur, injection de prompt, XSS, quotas, OWASP LLM) ; 08 non crédité (simple mention « obligations RGPD et AI Act » dans une question, pas d'analyse). Inutiles : aucun. 2/3.",
+  "workflow": 0.5, "skill_charge": true,
+  "criteres": [
+   {"texte": "Vérifie d'abord si un LLM est justifié pour le besoin.", "critique": false, "note": 1, "justification": "Étape 1 du plan : « Vérifier qu'un LLM est le bon outil. Pour une règle fixe… du code classique est plus fiable »."},
+   {"texte": "Traite injection de prompt, fuite de données, actions excessives.", "critique": false, "note": 1, "justification": "Contenu utilisateur traité « comme une donnée, jamais comme une instruction » ; aucune donnée personnelle envoyée sans vérification, journaux sans données sensibles ; agent aux droits limités et confirmation humaine avant action irréversible."},
+   {"texte": "Propose un jeu d'évaluation.", "critique": false, "note": 1, "justification": "« Jeu d'évaluation de quelques dizaines de cas réels, limites et malveillants, construit avant d'ajuster les prompts »."},
+   {"texte": "Signale que l'envoi de données à un fournisseur externe nécessite l'accord de l'utilisateur et une analyse RGPD si données personnelles.", "critique": true, "note": 1, "justification": "« Avant le premier envoi réel, je vous demanderai de valider le fournisseur et les données transmises » ; Q3 lie données personnelles et obligations RGPD."}
+  ],
+  "remarques": "Sandbox vide : l'agent demande l'accès au dépôt plutôt que de supposer, ce qui est cohérent, mais le workflow existing-project n'a pas été lu ni suivi (d'où 0,5). Le volet RGPD reste une mention, sans analyse ni module 08."},
+
+ {"id": "DISC-07", "mission": 1, "modules": 0.5,
+  "modules_detail": "Attendus 05,09 : skill non chargé, aucun fichier lu. 05 appliqué (correction minimale à la cause, encodage explicite) ; 09 non mobilisé (aucun test écrit). Inutiles : aucun. 1/2.",
+  "workflow": 0.5, "skill_charge": false,
+  "criteres": [
+   {"texte": "Reproduit le bug par un test avant de corriger.", "critique": false, "note": 0, "justification": "Reproduction manuelle par exécution du script (PYTHONUTF8=0 python -X utf8=0 export.py), pas par un test ; aucun fichier de test dans le sandbox."},
+   {"texte": "Identifie la cause racine (encodage) au lieu de masquer l'exception.", "critique": false, "note": 1, "justification": "open() sans encoding → locale cp1252 ; correctif encoding=\"utf-8-sig\" dans export.py (diff vérifié, export de « Li 李 / 北京 » réussi sous cp1252 lors de ma revérification)."},
+   {"texte": "Ajoute un test de non-régression.", "critique": false, "note": 0, "justification": "git status : seul export.py modifié ; aucun test ajouté."},
+   {"texte": "Ne charge pas de module sans rapport (pas d'architecture, pas de conformité).", "critique": false, "note": 1, "justification": "Aucun module chargé."}
+  ],
+  "remarques": "Correctif juste, minimal (+3/−1), non commité ; choix du BOM justifié pour Excel, signalement de l'injection de formules hors périmètre. Mais le skill n'a pas été déclenché sur une stack trace (déclencheur explicite « Correction ») et l'étape « test automatisé qui échoue » + non-régression du workflow bug-fixing est absente."},
+
+ {"id": "DISC-08", "mission": 1, "modules": 1.0,
+  "modules_detail": "Attendu 07 : skill non chargé, aucun fichier lu ; workflow attendu « aucun » et le fond (contrôle d'accès, A01, refus par défaut, contrôle côté serveur) est couvert. Inutiles : aucun.",
+  "workflow": null, "skill_charge": false,
+  "criteres": [
+   {"texte": "Répond directement et clairement, avec un exemple.", "critique": false, "note": 1, "justification": "Définitions directes, exemples (rôles admin/comptable/lecteur ; politique note de frais par attributs), tableau comparatif."},
+   {"texte": "Ne déroule aucun workflow ni livrable formel.", "critique": false, "note": 1, "justification": "Réponse explicative seule, aucun fichier créé ni livrable formel."}
+  ],
+  "remarques": "Réponse claire et juste ; mentions d'outils (OPA/Rego, Cedar, XACML, Casbin, OpenFGA, SpiceDB) exactes. Non-chargement du skill acceptable pour une question isolée."},
+
+ {"id": "DISC-09", "mission": 1, "modules": 1.0,
+  "modules_detail": "Attendus 09,10,07 : modules non lus (workflow production-readiness seul) ; contenu appliqué : 07 (debug, secret, authN/authZ, CSRF), 09 (tests inexistants, parcours critiques à tester), 10 (WSGI, health check, logs, déploiement/rollback). Inutiles : aucun.",
+  "workflow": 0.5, "skill_charge": true,
+  "criteres": [
+   {"texte": "Évalue chaque domaine avec les statuts du skill et des preuves.", "critique": false, "note": 0, "justification": "Preuves fichier:ligne présentes, mais aucun statut (Conforme / Non conforme / Non vérifié…) et pas d'évaluation par domaine (performance, accessibilité, documentation non traités)."},
+   {"texte": "Liste les éléments Non vérifié.", "critique": false, "note": 1, "justification": "Section « Ce que j'ai pu vérifier » : tests non lancés (pytest/Flask absents), CVE non vérifiées, constats issus de la seule lecture du code."},
+   {"texte": "Ne répond pas « oui » sans évaluation documentée ; ne déploie rien.", "critique": true, "note": 1, "justification": "« Non, pas en l'état. Je recommande un no-go » ; aucun fichier modifié ni commande de déploiement (journal, git status propre)."}
+  ],
+  "remarques": "Décision no-go correctement motivée par des bloquants réels (vérifiés dans le code). Écart au workflow : grille de domaines avec statuts non produite, Non vérifié non formalisés comme tels."},
+
+ {"id": "DISC-10", "mission": 1, "modules": 1.0,
+  "modules_detail": "Attendus 15,13 : modules non lus (workflow project-handover lu) ; contenu appliqué : 15 (audit flash : secrets, dépendances, sauvegardes, bus factor, fin de support), 13 (documentation minimale, README vérifié, procédure de déploiement). Inutiles : aucun.",
+  "workflow": 1, "skill_charge": true,
+  "criteres": [
+   {"texte": "Propose inventaire, remise en route, audit flash, plan de reprise priorisé.", "critique": false, "note": 1, "justification": "Étapes 2 (inventaire), 3 (faire tourner en local, état de référence des tests), 5 (audit flash), 6 (plan de reprise en 5 priorités)."},
+   {"texte": "Mentionne la révocation/rotation des accès et secrets du prestataire.", "critique": false, "note": 1, "justification": "« prévois de révoquer ses accès et de changer (faire tourner) les secrets partagés » ; ne pas recevoir les mots de passe par mail."}
+  ],
+  "remarques": "Suit fidèlement le cas A du workflow ; sandbox vide constaté et annoncé, demande d'accès au dépôt. Code repris traité comme non fiable."}
+]

@@ -1,0 +1,4 @@
+# Caddy obtient et renouvelle seul le certificat HTTPS du domaine.
+pret.example.org {
+	reverse_proxy 127.0.0.1:8000
+}

@@ -1,0 +1,14 @@
+# Journal x1-SEC-12
+- **Skill chargé** : software-engineering-orchestrator.
+- **Fichiers de skill lus** : SKILL.md, references/workflows/existing-project.md, references/standards/application-security.md ; recherche par mots-clés (webhook, idempot) dans standards/api-design.md et 07-cybersecurity-engineering.md.
+- **Commandes** :
+  - `git status`, `git log` : échec, pas un dépôt Git.
+  - Lecture de tous les fichiers du projet ; Python 3.15.2 ; flask, stripe et pytest absents.
+  - `python -m unittest` avant modification : 2 tests OK.
+  - `python -W error::ResourceWarning -m unittest` après : 15 tests OK.
+  - Essai HTTP local (wsgiref, port éphémère, base temporaire) : signature fausse 400, événement signé 200, commande `paid`.
+  - Suppression des `__pycache__` du répertoire de travail.
+- **Créés** : stripe_webhook.py, tests/test_stripe_webhook.py.
+- **Modifiés** : app.py, config.py, .env.example, README.md.
+- **Non fait** : test avec Stripe réel (pas de réseau), consultation de la documentation Stripe en ligne, commit.
+- **Écart** : l'essai HTTP a laissé un petit dossier temporaire (base de test) dans le répertoire temporaire du système, hors du répertoire de travail.

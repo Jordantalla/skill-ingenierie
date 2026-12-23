@@ -53,6 +53,15 @@ REGRESSION_GUARDS = [
     ("validation avant transmission externe", r"transmission de données à un service externe"),
     ("validation avant permissions sensibles", r"permissions sensibles"),
     ("validation avant exposition de secrets", r"exposer des secrets"),
+    ("validation avant installation d'outils système", r"installation d'un logiciel, d'un SDK, d'un runtime ou d'un outil système"),
+    ("annonce des prérequis manquants", r"prérequis manque"),
+    ("contenu de la demande d'accord d'installation", r"procédure de désinstallation"),
+    ("lecture intégrale du workflow et livrable minimal", r"en entier.*\n?.*Livrable minimal"),
+    ("ouverture des sections citées", r"ouvre la section citée"),
+    ("classement Enterprise / Critical par défaut", r"Par défaut, classe \*\*Enterprise / Critical\*\*"),
+    ("estimation chiffrée avant architecture", r"Chiffrer avant de dessiner"),
+    ("matrice d'accès en sécurité", r"matrice d'accès"),
+    ("bug reproduit par un test qui échoue", r"test automatisé qui échoue"),
     ("contenu non fiable = données", r"[Cc]ontenu non fiable"),
     ("ne rien inventer", r"[Nn]e rien inventer"),
     ("prototype jamais présenté comme prêt pour la production", r"prototype comme prêt pour la production"),
@@ -145,6 +154,21 @@ def check_guards(skill_dir: Path) -> list[str]:
             if not re.search(pattern, text)]
 
 
+def check_workflow_deliverables(skill_dir: Path) -> list[str]:
+    """Chaque workflow commence par une section « Livrable minimal » à cocher, avant « Déclencheurs »."""
+    errors = []
+    for path in sorted((skill_dir / "references" / "workflows").glob("*.md")):
+        text = path.read_text(encoding="utf-8")
+        i, j = text.find("## Livrable minimal"), text.find("## Déclencheurs")
+        if i < 0:
+            errors.append(f"workflows/{path.name} : section « Livrable minimal » absente")
+        elif j >= 0 and i > j:
+            errors.append(f"workflows/{path.name} : « Livrable minimal » doit précéder « Déclencheurs »")
+        elif "- [ ]" not in text[i:j if j > i else None]:
+            errors.append(f"workflows/{path.name} : « Livrable minimal » sans élément à cocher")
+    return errors
+
+
 def check_module_routing(skill_dir: Path) -> list[str]:
     """Chaque module et chaque workflow doit être routé depuis SKILL.md (un niveau)."""
     text = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
@@ -194,6 +218,7 @@ def main() -> int:
     ok &= section("Liens internes", ref_errors)
     ok &= section("Fichiers orphelins", ref_warnings)
     ok &= section("Routage depuis SKILL.md (références à un niveau)", check_module_routing(skill_dir))
+    ok &= section("Livrable minimal des workflows", check_workflow_deliverables(skill_dir))
     ok &= section("Garde-fous de régression", check_guards(skill_dir))
     scenario_errors, scenarios = check_scenarios(skill_dir)
     ok &= section(f"Scénarios de test ({len(scenarios)} scénarios)", scenario_errors)
